@@ -71,7 +71,10 @@ function rb(){Object.keys(RAW).forEach(function(id){window.board(id,RAW[id][0],R
 function users(id){var r=RAW[id];if(r&&r[0]&&r[0].length)return r[0];var k={"lb-chat":"chat","lb-bits":"bits","lb-gift":"gift"}[id];return(window.DATA&&window.DATA[k])||[]}
 function banner(b){var o=$("#bn");if(o)o.remove();if(!b||!b.on||!b.text)return;var d=el("div","bn"),x=el("button","","\u00d7");d.id="bn";d.setAttribute("role","status");d.append(document.createTextNode(b.text),x);x.setAttribute("aria-label","Dismiss");x.onclick=function(){d.remove()};document.body.prepend(d)}
 function social(s){if(!s)return;document.querySelectorAll("#links .links a").forEach(function(a){var v=s[a.textContent.trim().toLowerCase()];if(v&&/^https:\/\//i.test(v))a.href=v})}
-function site(c){LB=c.lb||{};banner(c.banner);social(c.social);["lb-chat","lb-bits","lb-gift"].forEach(function(id){if(!RAW[id]){var l=users(id);if(l.length)RAW[id]=[l,{"lb-chat":"msgs","lb-bits":"bits","lb-gift":"subs"}[id]]}});rb()}
+var GOAL=0;
+function goalBar(){var g=document.getElementById("goal");if(!g)return;var n=document.querySelectorAll("#stats .nums b[data-n]"),all=(+n[0].dataset.n||0)+(+n[1].dataset.n||0);
+ if(!GOAL){g.hidden=true;return}var p=Math.min(100,Math.round(all/GOAL*100));g.hidden=false;g.querySelector("b").textContent=all.toLocaleString()+" / "+GOAL.toLocaleString();g.querySelector(".gm i").style.width=p+"%"}
+function site(c){GOAL=+c.goal||0;goalBar();LB=c.lb||{};banner(c.banner);social(c.social);["lb-chat","lb-bits","lb-gift"].forEach(function(id){if(!RAW[id]){var l=users(id);if(l.length)RAW[id]=[l,{"lb-chat":"msgs","lb-bits":"bits","lb-gift":"subs"}[id]]}});rb()}
 document.head.appendChild(el("style","",`
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}.fx{position:fixed;top:-30px;z-index:25;pointer-events:none;image-rendering:pixelated;animation:fall linear infinite}
 @keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes glow{50%{box-shadow:0 0 30px #3b82f6aa}}@keyframes shine{to{background-position:200% 0}}
@@ -115,10 +118,10 @@ background:radial-gradient(420px 150px at 0% 0%,#4a7dff4d,transparent 70%),radia
 .rw{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:8px 8px 8px 14px;border-radius:11px;background:#171a2e;border:1px solid #30365a}.rw span{flex:1;overflow-wrap:anywhere}.rw button{margin:0;padding:6px 12px}
 .hr{border:0;border-top:1px solid #30365a;margin:14px 0}
 #fx{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.tl{position:relative;display:flex!important;flex-direction:row;align-items:center;gap:10px;margin:0!important;padding:12px 14px;border-radius:11px;background:#232842;border:1px solid #30365a;color:#c9cee6!important;cursor:pointer;transition:.2s}
-.tl:hover{border-color:#4a7dff77}.tl input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.tl img{width:26px;height:26px;image-rendering:pixelated;transition:transform .2s}.tl:hover img{transform:scale(1.2) rotate(-6deg)}.tl span{flex:1}
-.tl::after{content:"\\2713";width:20px;height:20px;border-radius:6px;border:1.5px solid #3b4166;background:#1a1d32;display:grid;place-items:center;font-size:12px;color:transparent;flex:none}
-.tl.on{background:linear-gradient(135deg,#2e3f78,#26335f);border-color:#4a6bd0;color:#fff!important;box-shadow:0 0 20px #4a7dff33}.tl.on::after{background:#4a7dff;border-color:#4a7dff;color:#fff;box-shadow:0 0 10px #4a7dff}
+.adm .tl{position:relative;display:flex!important;flex-direction:row;align-items:center;gap:10px;margin:0!important;padding:12px 14px;border-radius:11px;background:#232842;border:1px solid #30365a;color:#c9cee6!important;cursor:pointer;transition:.2s}
+.adm .tl:hover{border-color:#4a7dff77}.adm .tl input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.adm .tl img{width:26px;height:26px;image-rendering:pixelated;transition:transform .2s}.adm .tl:hover img{transform:scale(1.2) rotate(-6deg)}.adm .tl span{flex:1}
+.adm .tl::after{content:"\\2713";width:20px;height:20px;border-radius:6px;border:1.5px solid #3b4166;background:#1a1d32;display:grid;place-items:center;font-size:12px;color:transparent;flex:none}
+.adm .tl.on{background:linear-gradient(135deg,#2e3f78,#26335f);border-color:#4a6bd0;color:#fff!important;box-shadow:0 0 20px #4a7dff33}.adm .tl.on::after{background:#4a7dff;border-color:#4a7dff;color:#fff;box-shadow:0 0 10px #4a7dff}
 .bt{margin-left:auto;padding:3px 10px;border-radius:99px;background:#2b3a6b;color:#9db8ff;font:700 10px Inter,sans-serif;font-style:normal;letter-spacing:.5px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips span{padding:8px 14px;border-radius:11px;background:#2c3050;border:1px solid #3a4166}.chips small{color:#8f96b8;margin-left:6px}
 @media(min-width:900px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -142,7 +145,7 @@ fetch("https://decapi.me/twitch/uptime/mexytv_").then(function(r){return r.text(
 document.querySelectorAll("#stats .nums > div").forEach(function(d){if(/followers/i.test(d.textContent))d.remove()});
 var nums=document.querySelectorAll("#stats .nums b[data-n]"),tot=$("#stats .tot");
 function show(e,n){if(typeof n!=="number")return;e.dataset.n=n;setTimeout(function(){e.textContent=n.toLocaleString()},1000);
- show.t=setTimeout(function(){tot.textContent=(+nums[0].dataset.n + +nums[1].dataset.n).toLocaleString()},1100)}
+ show.t=setTimeout(function(){tot.textContent=(+nums[0].dataset.n + +nums[1].dataset.n).toLocaleString();goalBar()},1100)}
 get("https://api.cfwidget.com/minecraft/modpacks/the-lodge-play-your-way").then(function(d){if(d.downloads)show(nums[0],d.downloads.total)}).catch(function(){});
 get("https://api.modrinth.com/v2/project/the-lodge").then(function(d){show(nums[1],d.downloads)}).catch(function(){});
 var sn=$("#stats > p:last-child");if(sn)sn.textContent="Download counts update automatically.";

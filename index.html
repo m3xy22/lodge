@@ -183,5 +183,6 @@ document.querySelectorAll("[data-n]").forEach(function(el){var n=+el.dataset.n,t
  (function f(x){var p=Math.min(1,(x-t0)/900);el.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0)});
 </script>
 <script src="upgrade.js"></script>
+<script src="lodge-addons.js" defer></script>
 </body>
 </html>

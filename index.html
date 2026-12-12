@@ -182,6 +182,6 @@ document.querySelectorAll(".rv").forEach(function(s){io.observe(s)});
 document.querySelectorAll("[data-n]").forEach(function(el){var n=+el.dataset.n,t0=performance.now();
  (function f(x){var p=Math.min(1,(x-t0)/900);el.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0)});
 </script>
-<script src="upgrade.js"></script>
+<script src="betasite.js"></script>
 </body>
 </html>

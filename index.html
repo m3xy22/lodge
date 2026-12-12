@@ -166,6 +166,8 @@ function board(id,list,unit){var el=$(id),a=el.querySelector(".btn"),h="";el.que
  [].slice.call(w.children).forEach(function(row,i){var d=list[i];row.querySelector(".u").textContent=d?d.name:"Your spot";row.querySelector(".c").textContent=d?d.count.toLocaleString()+" "+unit:"";el.insertBefore(row,a)})}
 board("lb-chat",DATA.chat,"msgs");board("lb-bits",DATA.bits,"bits");board("lb-gift",DATA.gift,"subs");
 var API="https://lodge-workerjs.blazedoutdoorstv.workers.dev";
+if(API.indexOf("PASTE")<0)fetch(API).then(function(r){return r.json()}).then(function(d){
+ board("lb-chat",d.chat||[],"msgs");board("lb-bits",d.bits||[],"bits");board("lb-gift",d.gifts||[],"subs")}).catch(function(){});
 var t;try{t=localStorage.getItem("th")}catch(e){}
 t=t||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");r.dataset.theme=t;
 var tm;

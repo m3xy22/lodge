@@ -61,7 +61,7 @@ function effect(s){
   i.style.cssText="width:"+z+"px;left:"+Math.random()*96+"vw;animation-duration:"+(7+Math.random()*8)+"s;animation-delay:-"+Math.random()*15+"s";document.body.append(i)}});
 }
 // leaderboard overrides (merge alt accounts, set stats, hide users) applied on top of the live data
-var LB={},RAW={},VD={},ob=window.board;
+var LB={},RAW={},VD={},DL={},ob=window.board;
 function ov(id,l){var o=LB[id.slice(3)];if(!o||!l)return l;var m={},a=o.alias||{},s=o.set||{},h=o.hide||[];
  l.forEach(function(d){var n=a[d.name]||d.name;m[n]=(m[n]||0)+d.count});
  Object.keys(s).forEach(function(n){m[n]=s[n]});h.forEach(function(n){delete m[n]});
@@ -190,13 +190,21 @@ function lbCard(c,id,title,unit){
  return s}
 
 function panel(c){
- if(c.vd)VD=c.vd;LB=c.lb||{};rb();
+ if(c.vd)VD=c.vd;DL=c.dl||{};LB=c.lb||{};rb();
  var d=[].map.call(document.querySelectorAll("#stats .nums b[data-n]"),function(e){return +e.dataset.n}),cf=d[0]||0,mr=d[1]||0,all=cf+mr,pc=all?Math.round(mr/all*100):0,g=+c.goal||0,gp=g?Math.min(100,Math.round(all/g*100)):0,today=new Date().toISOString().slice(0,10);
  function meter(n,v){return n+" \u00b7 "+v.toLocaleString()+'<div class="meter"><i style="width:'+(all?v/all*100:0)+'%"></i></div>'}
  function chart(){var s='<svg class="ch" viewBox="0 0 392 134" role="img" aria-label="Views per day, last 14 days"><defs><linearGradient id="vg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7aa2ff"/><stop offset="1" stop-color="#4a7dff"/></linearGradient></defs>',mx=1,days=[],t=0,i,k;
   for(i=13;i>=0;i--){k=new Date(Date.now()-i*864e5).toISOString().slice(0,10);days.push([k,VD[k]||0]);mx=Math.max(mx,VD[k]||0);t+=VD[k]||0}
   days.forEach(function(x,n){var h=Math.round(x[1]/mx*80),cx=n*28+14;s+='<rect x="'+(cx-10)+'" y="'+(104-h)+'" width="20" height="'+Math.max(h,2)+'" rx="5" fill="url(#vg)"><title>'+x[0]+": "+x[1]+' views</title></rect><text class="vn" x="'+cx+'" y="'+(100-h)+'" text-anchor="middle">'+(x[1]||"")+'</text><text x="'+cx+'" y="122" text-anchor="middle">'+x[0].slice(8)+"</text>"});
   return s+'</svg><p class="mu">'+t.toLocaleString()+" views in the last 14 days. Counting started when the Worker was updated, so older days show nothing.</p>"}
+function dlChart(){var ks=Object.keys(DL).sort().slice(-30);
+ if(ks.length<2)return '<p class="mu">Collecting data. A snapshot is saved once a day, so the chart fills in over the next few days.'+(ks.length?" First snapshot: "+ks[0]+" \u00b7 "+(DL[ks[0]].cf+DL[ks[0]].mr).toLocaleString()+" downloads.":"")+"</p>";
+ var v=ks.map(function(k){return DL[k].cf+DL[k].mr}),mn=Math.min.apply(null,v),mx=Math.max.apply(null,v),r=Math.max(mx-mn,1),n=v.length,
+ pts=v.map(function(y,i){return[Math.round(14+i*(364/(n-1))),Math.round(96-(y-mn)/r*70)]}),
+ s='<svg class="ch" viewBox="0 0 392 134" role="img" aria-label="Total downloads per day, last 30 days"><polyline points="'+pts.map(function(q){return q.join(",")}).join(" ")+'" fill="none" stroke="#7aa2ff" stroke-width="3" stroke-linejoin="round"/>';
+ pts.forEach(function(q,i){s+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="4" fill="#4a7dff"><title>'+ks[i]+": "+v[i].toLocaleString()+" downloads</title></circle>"});
+ s+='<text class="vn" x="'+pts[n-1][0]+'" y="'+(pts[n-1][1]-10)+'" text-anchor="end">'+v[n-1].toLocaleString()+'</text><text x="14" y="122">'+ks[0].slice(5)+'</text><text x="378" y="122" text-anchor="end">'+ks[n-1].slice(5)+"</text>";
+ return s+'</svg><p class="mu">+'+(v[n-1]-v[0]).toLocaleString()+" downloads since "+ks[0]+".</p>"}
  dlg.className="adm full";
  dlg.innerHTML='<div class="hd"><img alt=""><div><h3>mexytv dashboard</h3><small>Admin panel \u00b7 The Lodge</small></div><button class="x pri" aria-label="Close and refresh"><i class="fa-solid fa-xmark"></i><span class="lg">Close</span><span class="sh">Close and refresh</span></button></div><div class="shell"><nav class="side"></nav><div class="main"></div></div>';
  dlg.querySelector(".hd img").src=$("#hi").src;
@@ -215,7 +223,7 @@ function panel(c){
   sv.append(bt("Refresh","",chk),bt("Open Pixly","pri",function(){window.open("https://pixly.gg","_blank","noopener")}))}
  else pill("server","Add the server address in Links");
  var gl=sec("bullseye","Download goal",'<div class="meter"><i style="width:'+gp+'%"></i></div><p class="mu">'+all.toLocaleString()+" of "+(g?g.toLocaleString()+" \u00b7 "+gp+"%"+(all>=g?" \u00b7 Reached! Set a new goal":""):"no goal set")+'</p><input id="gl" inputmode="numeric" placeholder="Goal number, e.g. 100" aria-label="Goal number"><button class="pri" id="gs">Save goal</button>',' <em class="bt">ADMIN ONLY</em>');
- T[0]=[cards,sv,gl,sec("chart-column","Views per day",chart())];
+ T[0]=[cards,sv,gl,sec("chart-line","Download history",dlChart()),sec("chart-column","Views per day",chart())];
 
  // Music
  var ms=sec("music","Music",'<div id="ls"></div><input type="file" id="mp" accept=".mp3,audio/mpeg"><input id="ti" placeholder="Song title"><input id="ar" placeholder="Artist"><button class="pri" id="add">Add song</button>');
@@ -272,7 +280,7 @@ function panel(c){
 }
 
 // Changelog from Modrinth
-document.head.appendChild(el("style","",".cl{border-top:1px solid var(--line);padding:20px 0}.cl h3{margin:0 0 2px;font-size:24px}.cl small{color:var(--mute);font-weight:500}.cl ul{margin:10px 0 0;padding-left:20px}.cl li,.cl p{margin:4px 0;color:var(--mute);font-weight:500;overflow-wrap:anywhere}.cl strong{color:var(--ink)}"));
+document.head.appendChild(el("style","",".cl{border-top:1px solid var(--line);padding:20px 0}.cl h3{margin:0 0 2px;font-size:24px}.cl small{color:var(--mute);font-weight:500}.cl ul{margin:10px 0 0;padding-left:20px}.cl li,.cl p{margin:4px 0;color:var(--mute);font-weight:500;overflow-wrap:anywhere}.cl strong{color:var(--ink)}.cl details{margin-top:6px}.cl summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:8px;padding:6px 0;color:var(--acc);font-weight:700}.cl summary::-webkit-details-marker{display:none}.cl summary i{font-size:12px;transition:transform .2s}.cl details[open] summary i{transform:rotate(180deg)}"));
 function clean(s){return s.replace(/!?\[([^\]]*)\]\([^)]*\)/g,"$1").replace(/[*_`~]/g,"").trim()}
 function clBody(t){var d=el("div"),u=null;
  String(t||"").split(/\r?\n/).forEach(function(l){l=l.trim();if(!l){u=null;return}
@@ -287,7 +295,9 @@ get("https://api.modrinth.com/v2/project/the-lodge/version").then(function(v){
  v.forEach(function(x){var c=el("div","cl"),h=el("h3","px"),sm=el("small"),g=x.game_versions||[];
   h.textContent=x.version_number||x.name;
   sm.textContent=new Date(x.date_published).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})+(g.length?" \u00b7 "+g[g.length-1]:"");
-  c.append(h,sm,clBody(x.changelog));s.append(c)});
+  var dt=el("details"),sy=el("summary","",'<span>Read more</span> <i class="fa-solid fa-chevron-down"></i>');
+  dt.ontoggle=function(){sy.querySelector("span").textContent=dt.open?"Show less":"Read more"};
+  dt.append(sy,clBody(x.changelog));c.append(h,sm,dt);s.append(c)});
  var a=el("a","btn",'All versions <i class="fa-solid fa-arrow-up-right-from-square"></i>');
  a.href="https://modrinth.com/modpack/the-lodge/changelog";a.target="_blank";a.rel="noopener";s.append(a);
  $("#stats").after(s);

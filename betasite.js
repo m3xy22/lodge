@@ -72,8 +72,17 @@ function users(id){var r=RAW[id];if(r&&r[0]&&r[0].length)return r[0];var k={"lb-
 function banner(b){var o=$("#bn");if(o)o.remove();if(!b||!b.on||!b.text)return;var d=el("div","bn"),x=el("button","","\u00d7");d.id="bn";d.setAttribute("role","status");d.append(document.createTextNode(b.text),x);x.setAttribute("aria-label","Dismiss");x.onclick=function(){d.remove()};document.body.prepend(d)}
 function social(s){if(!s)return;document.querySelectorAll("#links .links a").forEach(function(a){var v=s[a.textContent.trim().toLowerCase()];if(v&&/^https:\/\//i.test(v))a.href=v})}
 var GOAL=0;
+document.head.appendChild(el("style","","@keyframes cfall{to{transform:translateY(105vh) rotate(720deg)}}"));
+function confetti(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+ var cols=["#2de071","#ffd84a","#4a7dff","#e8365d","#fff"];
+ for(var n=0;n<70;n++){var i=el("i");
+  i.style.cssText="position:fixed;top:-12px;left:"+Math.random()*100+"vw;width:8px;height:8px;background:"+cols[n%5]+";z-index:60;pointer-events:none;animation:cfall "+(2+Math.random()*2.5)+"s linear "+Math.random()*.6+"s forwards";
+  document.body.append(i);setTimeout(i.remove.bind(i),5500)}}
 function goalBar(){var g=document.getElementById("goal");if(!g)return;var n=document.querySelectorAll("#stats .nums b[data-n]"),all=(+n[0].dataset.n||0)+(+n[1].dataset.n||0);
- if(!GOAL){g.hidden=true;return}var p=Math.min(100,Math.round(all/GOAL*100));g.hidden=false;g.querySelector("b").textContent=all.toLocaleString()+" / "+GOAL.toLocaleString();g.querySelector(".gm i").style.width=p+"%"}
+ if(!GOAL){g.hidden=true;return}var p=Math.min(100,Math.round(all/GOAL*100)),hit=all>=GOAL;g.hidden=false;
+ g.querySelector("b").textContent=hit?"Goal reached!":all.toLocaleString()+" / "+GOAL.toLocaleString();g.querySelector(".gm i").style.width=p+"%";
+ if(hit){var k="goal"+GOAL,seen=null;try{seen=localStorage.getItem(k)}catch(e){}
+  if(!seen){try{localStorage.setItem(k,"1")}catch(e){}confetti()}}}
 function site(c){GOAL=+c.goal||0;goalBar();LB=c.lb||{};banner(c.banner);social(c.social);["lb-chat","lb-bits","lb-gift"].forEach(function(id){if(!RAW[id]){var l=users(id);if(l.length)RAW[id]=[l,{"lb-chat":"msgs","lb-bits":"bits","lb-gift":"subs"}[id]]}});rb()}
 document.head.appendChild(el("style","",`
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}.fx{position:fixed;top:-30px;z-index:25;pointer-events:none;image-rendering:pixelated;animation:fall linear infinite}
@@ -205,7 +214,7 @@ function panel(c){
  if(c.server){pill("st","Checking\u2026");chk();panel.t=setInterval(chk,30000);
   sv.append(bt("Refresh","",chk),bt("Open Pixly","pri",function(){window.open("https://pixly.gg","_blank","noopener")}))}
  else pill("server","Add the server address in Links");
- var gl=sec("bullseye","Download goal",'<div class="meter"><i style="width:'+gp+'%"></i></div><p class="mu">'+all.toLocaleString()+" of "+(g?g.toLocaleString()+" \u00b7 "+gp+"%":"no goal set")+'</p><input id="gl" inputmode="numeric" placeholder="Goal number, e.g. 100" aria-label="Goal number"><button class="pri" id="gs">Save goal</button>',' <em class="bt">ADMIN ONLY</em>');
+ var gl=sec("bullseye","Download goal",'<div class="meter"><i style="width:'+gp+'%"></i></div><p class="mu">'+all.toLocaleString()+" of "+(g?g.toLocaleString()+" \u00b7 "+gp+"%"+(all>=g?" \u00b7 Reached! Set a new goal":""):"no goal set")+'</p><input id="gl" inputmode="numeric" placeholder="Goal number, e.g. 100" aria-label="Goal number"><button class="pri" id="gs">Save goal</button>',' <em class="bt">ADMIN ONLY</em>');
  T[0]=[cards,sv,gl,sec("chart-column","Views per day",chart())];
 
  // Music
@@ -261,4 +270,27 @@ function panel(c){
   api("/file","PUT",f,"audio/mpeg").then(function(r){return save({tracks:c.tracks.concat({id:r.id,title:ti,artist:ar})})}).catch(function(e){b.disabled=false;fail(e)})};
  $("#ma").onclick=function(){var n=$("#mn1").value.trim();if(!n)return alert("Type a mod name");save({mods:mods.concat({name:n,note:$("#mn2").value.trim()})}).catch(fail)};
 }
+
+// Changelog from Modrinth
+document.head.appendChild(el("style","",".cl{border-top:1px solid var(--line);padding:20px 0}.cl h3{margin:0 0 2px;font-size:24px}.cl small{color:var(--mute);font-weight:500}.cl ul{margin:10px 0 0;padding-left:20px}.cl li,.cl p{margin:4px 0;color:var(--mute);font-weight:500;overflow-wrap:anywhere}.cl strong{color:var(--ink)}"));
+function clean(s){return s.replace(/!?\[([^\]]*)\]\([^)]*\)/g,"$1").replace(/[*_`~]/g,"").trim()}
+function clBody(t){var d=el("div"),u=null;
+ String(t||"").split(/\r?\n/).forEach(function(l){l=l.trim();if(!l){u=null;return}
+  var m=l.match(/^[-*+]\s+(.*)/),h=l.match(/^#+\s+(.*)/);
+  if(m){if(!u){u=el("ul");d.append(u)}var li=el("li");li.textContent=clean(m[1]);u.append(li)}
+  else{u=null;var p=el("p");if(h){var s=el("strong");s.textContent=clean(h[1]);p.append(s)}else p.textContent=clean(l);d.append(p)}});
+ return d}
+get("https://api.modrinth.com/v2/project/the-lodge/version").then(function(v){
+ v=v.filter(function(x){return x.changelog&&x.changelog.trim()}).sort(function(a,b){return new Date(b.date_published)-new Date(a.date_published)}).slice(0,3);
+ if(!v.length)return;
+ var s=el("section","",'<h2 class="px">Changelog.</h2><p class="sub">What\u2019s new in The Lodge, straight from Modrinth.</p>');s.id="changelog";
+ v.forEach(function(x){var c=el("div","cl"),h=el("h3","px"),sm=el("small"),g=x.game_versions||[];
+  h.textContent=x.version_number||x.name;
+  sm.textContent=new Date(x.date_published).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})+(g.length?" \u00b7 "+g[g.length-1]:"");
+  c.append(h,sm,clBody(x.changelog));s.append(c)});
+ var a=el("a","btn",'All versions <i class="fa-solid fa-arrow-up-right-from-square"></i>');
+ a.href="https://modrinth.com/modpack/the-lodge/changelog";a.target="_blank";a.rel="noopener";s.append(a);
+ $("#stats").after(s);
+ var n=el("a","","Changelog");n.href="#changelog";$("#nav").insertBefore(n,$('#nav a[href="#twitch"]'))
+}).catch(function(){});
 })();

@@ -197,8 +197,13 @@ function panel(c){
  var cards=el("div","cards",'<div class="cd"><span class="mu"><i class="fa-solid fa-download"></i> Total downloads</span><b class="big">'+all.toLocaleString()+"</b>"+meter("CurseForge",cf)+meter("Modrinth",mr)+'</div><div class="cd"><span class="mu"><i class="fa-solid fa-chart-pie"></i> Modrinth share</span><div class="ring" style="background:conic-gradient(#4a7dff '+pc+'%,#15172a 0)"><b>'+pc+'%</b></div></div><div class="cd"><span class="mu"><i class="fa-solid fa-eye"></i> Page views</span><b class="big">'+$("#vw").textContent+'</b><span class="mu">All time \u00b7 '+(VD[today]||0)+' today</span></div><div class="cd"><span class="mu"><i class="fa-solid fa-music"></i> Songs</span><b class="big">'+c.tracks.length+'</b><span class="mu">In your playlist</span></div>');
  var sv=el("div","cd srv",'<img class="si" alt=""><h5>The Lodge SMP</h5><div class="pp"></div>'),pp=sv.querySelector(".pp");sv.querySelector(".si").src=$("#hi").src;
  function pill(i,x,k){var p=el("span","pl2 "+(k||""),i==="st"?'<i class="st"></i>':'<i class="fa-solid fa-'+i+'"></i>');p.append(document.createTextNode(x));pp.append(p)}
- if(c.server){pill("st","Checking\u2026");get("https://api.mcsrvstat.us/3/"+encodeURIComponent(c.server)).then(function(j){pp.innerHTML="";
-  if(j.online){pill("st","Online","ok");pill("users",j.players.online+"/"+j.players.max+" players");pill("cube","Minecraft");if(j.version)pill("bookmark",j.version)}else pill("st","Offline")}).catch(function(){pp.innerHTML="";pill("triangle-exclamation","Status unavailable")})}
+ clearInterval(panel.t);dlg.onclose=function(){clearInterval(panel.t)};
+ function chk(){get("https://api.mcsrvstat.us/3/"+encodeURIComponent(c.server)).then(function(j){pp.innerHTML="";
+  if(j.online){pill("st","Online","ok");pill("users",j.players.online+"/"+j.players.max+" players");if(j.version)pill("bookmark",j.version);
+   (j.players.list||[]).forEach(function(p){pill("user",p.name)})}
+  else pill("st","Offline or asleep")}).catch(function(){pp.innerHTML="";pill("triangle-exclamation","Status unavailable")})}
+ if(c.server){pill("st","Checking\u2026");chk();panel.t=setInterval(chk,30000);
+  sv.append(bt("Refresh","",chk),bt("Open Pixly","pri",function(){window.open("https://pixly.gg","_blank","noopener")}))}
  else pill("server","Add the server address in Links");
  var gl=sec("bullseye","Download goal",'<div class="meter"><i style="width:'+gp+'%"></i></div><p class="mu">'+all.toLocaleString()+" of "+(g?g.toLocaleString()+" \u00b7 "+gp+"%":"no goal set")+'</p><input id="gl" inputmode="numeric" placeholder="Goal number, e.g. 100" aria-label="Goal number"><button class="pri" id="gs">Save goal</button>',' <em class="bt">ADMIN ONLY</em>');
  T[0]=[cards,sv,gl,sec("chart-column","Views per day",chart())];

@@ -8,7 +8,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="apple-touch-icon" href="https://m3xy22.github.io/lodge/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="https://m3xy22.github.io/lodge/icon-512.png">
-<meta name="claude:search" content="Creator hub for mexytv, maker of The Lodge Minecraft modpack. Shows download stats from CurseForge and Modrinth, Twitch top chatters and bits leaders, social links, and a pixel campfire card linking to The Lodge SMP server. Clean black and white style with pixel headings and a dark/light toggle, like a link-in-bio site.">
+<meta name="claude:search" content="Creator hub for mexytv, maker of The Lodge Minecraft modpack. Shows download stats from CurseForge and Modrinth, a live Twitch stream embed when live, a screenshots gallery, Twitch top chatters and bits leaders, social links, and a pixel campfire card linking to The Lodge SMP server. Clean black and white style with pixel headings and a dark/light toggle, like a link-in-bio site.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Pixelify+Sans:wght@600;700&display=swap">
@@ -35,6 +35,7 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:va
 nav{display:none;max-width:720px;margin:0 auto;padding:0 18px 12px}
 nav.open{display:grid}
 nav a{padding:12px 0;border-top:1px solid var(--line);text-decoration:none;font-size:18px}
+nav a[hidden]{display:none}
 main{max-width:720px;margin:0 auto;padding:0 18px}
 .hero{min-height:calc(100svh - 120px);display:flex;flex-direction:column;justify-content:center;padding:28px 0}
 .hero img{width:150px;height:150px;border-radius:22px;margin-bottom:34px;box-shadow:0 16px 40px #0003;animation:fl 4s ease-in-out infinite;cursor:pointer}
@@ -46,6 +47,7 @@ main{max-width:720px;margin:0 auto;padding:0 18px}
 .hero p{margin:0 0 26px;max-width:420px;color:var(--mute)}
 .down{display:inline-flex;gap:8px;align-items:center;text-decoration:none;font-weight:700}
 section{padding:56px 0 8px}
+section[hidden]{display:none}
 h2{margin:0 0 10px;font-size:clamp(34px,10vw,50px);line-height:1.05}
 .sub{color:var(--mute);margin:0 0 26px;max-width:460px}
 .tot{font-size:clamp(64px,22vw,120px);line-height:1;margin:0;color:var(--acc)}
@@ -120,6 +122,16 @@ footer{max-width:720px;margin:40px auto 0;padding:24px 18px 36px;border-top:1px 
 .fbtn:hover{transform:translateY(-2px) scale(1.03)}.fbtn:active{transform:translateY(1px)}
 @keyframes pb{50%{box-shadow:0 6px 34px #f97316bb}}
 @media(max-width:520px){.smp{flex-direction:column;text-align:center}}
+
+/* ---- Live stream + gallery ---- */
+.lv{display:inline-flex;align-items:center;gap:8px;margin:0 0 14px;padding:4px 12px;border-radius:99px;background:#e91916;color:#fff;font-size:13px;letter-spacing:.5px}
+.lv::before{content:"";width:8px;height:8px;border-radius:50%;background:#fff;animation:bl 1s steps(1) infinite}
+.vid{position:relative;width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#000;box-shadow:0 0 30px #9146ff33}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.gal a{display:block;aspect-ratio:16/10;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
+.gal img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
+.gal a:hover img{transform:scale(1.06)}
 </style>
 </head>
 <body>
@@ -129,7 +141,7 @@ footer{max-width:720px;margin:40px auto 0;padding:24px 18px 36px;border-top:1px 
     <button class="tg" id="tg" aria-label="Toggle dark and light mode"><span class="ic"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="ic"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span></button>
     <button class="mb" id="mb" aria-label="Menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
   </div>
-  <nav id="nav"><a href="#smp">SMP</a><a href="#stats">Modpack stats</a><a href="#twitch">Twitch leaders</a><a href="#links">Socials</a></nav>
+  <nav id="nav"><a href="#live" id="nl" hidden>Live now</a><a href="#smp">SMP</a><a href="#gallery" id="ng" hidden>Gallery</a><a href="#stats">Modpack stats</a><a href="#twitch">Twitch leaders</a><a href="#links">Socials</a></nav>
 </header>
 <div class="toast" id="ts"><img data-i alt=""><div><b id="tt"></b><span id="tb"></span></div></div>
 
@@ -140,6 +152,13 @@ footer{max-width:720px;margin:40px auto 0;padding:24px 18px 36px;border-top:1px 
     <p>Welcome to The Lodge, my corner of the internet — your central hub for everything I create, share, and do. Take a look around and explore the links below!</p>
     <a class="down" href="#stats"><i class="fa-solid fa-arrow-down"></i> Scroll down</a>
   </div>
+
+  <section id="live" class="rv" hidden style="padding-top:8px">
+    <span class="lv px">LIVE NOW</span>
+    <h2 class="px">Watch the stream.</h2>
+    <p class="sub">I’m live on Twitch right now. Come hang out in chat!</p>
+    <div class="vid" id="vid"></div>
+  </section>
 
   <section id="smp" class="rv" style="padding-top:8px">
     <div class="smp">
@@ -194,6 +213,12 @@ footer{max-width:720px;margin:40px auto 0;padding:24px 18px 36px;border-top:1px 
     </div>
   </section>
 
+  <section id="gallery" class="rv" hidden>
+    <h2 class="px">Screenshots.</h2>
+    <p class="sub">A look around The Lodge and the SMP.</p>
+    <div class="gal" id="gal"></div>
+  </section>
+
   <section id="stats" class="rv">
     <h2 class="px">Modpack stats.</h2>
     <p class="sub">The Lodge – Play Your Way, across both platforms.</p>
@@ -242,6 +267,8 @@ footer{max-width:720px;margin:40px auto 0;padding:24px 18px 36px;border-top:1px 
 <script>
 /* Edit these lists: {name:"viewer", count:123}. Empty slots show "Your spot". */
 var DATA={chat:[{name:"goonsuptown",count:1422},{name:"chrismtgk",count:1323},{name:"donnieboi4",count:1319},{name:"m0nk3ysalt",count:1153},{name:"smoky2324",count:1050}],bits:[],gift:[]};
+/* Screenshots: add full image links like {src:"https://m3xy22.github.io/lodge/shot1.jpg",alt:"The Lodge spawn"}. Empty list hides the gallery. */
+var GALLERY=[];
 var ICON="https://m3xy22.github.io/lodge/icon-512.png";document.querySelectorAll("[data-i]").forEach(function(e){e.src=ICON});
 var $=function(i){return document.getElementById(i)},r=document.documentElement;
 function board(id,list,unit){var el=$(id),a=el.querySelector(".btn"),h="";el.querySelectorAll(".row").forEach(function(x){x.remove()});
@@ -252,6 +279,21 @@ board("lb-chat",DATA.chat,"msgs");board("lb-bits",DATA.bits,"bits");board("lb-gi
 var API="https://lodge-workerjs.blazedoutdoorstv.workers.dev";
 if(API.indexOf("PASTE")<0)fetch(API).then(function(r){return r.json()}).then(function(d){
  board("lb-chat",d.chat||[],"msgs");board("lb-bits",d.bits||[],"bits");board("lb-gift",d.gifts||[],"subs")}).catch(function(){});
+
+/* Screenshots gallery */
+(function(){var g=$("gal");if(!GALLERY.length)return;
+ GALLERY.forEach(function(x){if(!/^https:\/\//i.test(x.src))return;var a=document.createElement("a"),i=document.createElement("img");
+  a.href=x.src;a.target="_blank";a.rel="noopener";i.src=x.src;i.alt=x.alt||"Screenshot";i.loading="lazy";a.append(i);g.append(a)});
+ if(g.children.length){$("gallery").hidden=false;$("ng").hidden=false}})();
+
+/* Twitch embed, shown only while live */
+fetch("https://decapi.me/twitch/uptime/mexytv_").then(function(r){return r.text()}).then(function(s){
+ if(!/^\d+ (second|minute|hour|day|week)/.test(s))return;
+ var f=document.createElement("iframe");
+ f.src="https://player.twitch.tv/?channel=mexytv_&parent="+encodeURIComponent(location.hostname)+"&muted=true&autoplay=false";
+ f.allowFullscreen=true;f.title="mexytv live on Twitch";f.loading="lazy";
+ $("vid").append(f);$("live").hidden=false;$("nl").hidden=false}).catch(function(){});
+
 var t;try{t=localStorage.getItem("th")}catch(e){}
 t=t||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");r.dataset.theme=t;
 var tm;
